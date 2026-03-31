@@ -1,1 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sai Manikanta Athuluri - Portfolio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- AOS Library for Animate On Scroll -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- Google Fonts for attractive typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* AI Assistant Icon Styling */
+        .ai-assistant-icon {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: var(--text-light);
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2em;
+            cursor: pointer;
+            box-shadow: 0 8px 20px var(--shadow-color);
+            z-index: 1000;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: pulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+            /* Subtle pulse animation */
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            /* Light border for depth */
+        }
+
+        .ai-assistant-icon:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+            animation: none;
+            /* Stop pulse on hover */
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 8px 20px var(--shadow-color);
+            }
+
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+            }
+        }
+
+        /* AI Assistant Chat Window Styling */
+        .ai-assistant-chat-window {
+            position: fixed;
+            bottom: 110px;
+            /* Position above the icon */
+            right: 30px;
+            width: 380px;
+            height: 500px;
+            background-color: var(--bg-white);
+            border-radius: 15px;
+            box-shadow: 0 15px 40px var(--shadow-color);
+            display: flex;
+            flex-direction: column;
+            z-index: 1001;
+            /* Initial hidden state with subtle transform */
+            transform: translateY(20px) scale(0.85);
+            opacity: 0;
+            visibility: hidden;
+            transition: transform 0.4s ease-out, opacity 0.4s ease-out, visibility 0.4s ease-out;
+            overflow: hidden;
+            /* For rounded corners */
+            border: 1px solid #e5e7eb;
+            /* Tailwind gray-200 */
+        }
+
+        .ai-assistant-chat-window.open {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .chat-header {
+            background: linear-gradient(90deg, var(--gradient-start), var(--primary-color));
+            color: var(--text-light);
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .chat-header h3 {
+            color: var(--text-light);
+            margin: 0;
+            text-align: left;
+            font-size: 1.2em;
+        }
+
+        .close-chat {
+            font-size: 1.8em;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .close-chat:hover {
+            transform: rotate(90deg);
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: var(--bg-light);
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            /* Ensure messages stack vertically */
+        }
+
+        /* Custom scrollbar for chat messages */
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: var(--bg-light);
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            /* Tailwind gray-300 */
+            border-radius: 4px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+            /* Tailwind gray-400 */
+        }
+
+
+        .message {
+            padding: 12px 18px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            max-width: 85%;
+            word-wrap: break-word;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+            line-height: 1.5;
+            animation: message-fade-in 0.3s ease-out forwards;
+            /* Fade in animation for messages */
+        }
+
+        @keyframes message-fade-in {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bot-message {
+            background-color: var(--bg-white);
+            color: var(--text-dark);
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+            /* Smoother corner */
+        }
+
+        .user-message {
+            background: linear-gradient(90deg, var(--accent-color), #16a34a);
+            /* Darker green for user */
+            color: var(--text-light);
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+            /* Smoother corner */
+        }
+
+        .chat-input {
+            width: calc(100% - 40px);
+            /* Account for padding */
+            padding: 15px 20px;
+            margin: 20px;
+            border: 1px solid #d1d5db;
+            /* Tailwind gray-300 */
+            border-radius: 25px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+            /* Focus ring */
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 600px) {
+            .ai-assistant-icon {
+                bottom: 20px;
+                right: 20px;
+                width: 55px;
+                height: 55px;
+                font-size: 1.8em;
+            }
+
+            .ai-assistant-chat-window {
+                width: calc(100% - 40px);
+                /* Full width on small screens */
+                height: 70vh;
+                /* Adjust height for better mobile viewing */
+                right: 20px;
+                bottom: 90px;
+            }
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            /* Light Slate 50 */
+            color: #334155;
+            /* Slate 700 */
+        }
+
+        /* Custom styles for linear gradients and subtle animations */
+        .gradient-hero {
+            background: linear-gradient(135deg, #e0f2fe 0%, #fff 100%);
+            /* Light blue to white */
+        }
+
+        .gradient-card {
+            background: linear-gradient(45deg, #f0f9ff 0%, #ffffff 100%);
+            /* Even lighter blue to white */
+        }
+
+        .section-heading {
+            position: relative;
+            display: inline-block;
+            padding-bottom: 8px;
+            /* Space for the underline */
+        }
+
+        .rounded {
+            height: 100px;
+
+        }
+
+        .section-heading::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 60%;
+            /* Underline length */
+            height: 3px;
+            background: linear-gradient(90deg, #60a5fa, #3b82f6);
+            /* Blue gradient underline */
+            border-radius: 9999px;
+            /* Rounded ends */
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            /* Slate 300 */
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+            /* Slate 400 */
+        }
+
+        :root {
+            --primary-color: #3b82f6;
+            /* Tailwind blue-500 */
+            --accent-color: #22c55e;
+            /* Tailwind green-500 */
+            --bg-light: #f3f4f6;
+            /* Tailwind gray-100 */
+            --bg-white: #ffffff;
+            --text-dark: #1f2937;
+            /* Tailwind gray-900 */
+            --text-light: #f9fafb;
+            /* Tailwind gray-50 */
+            --shadow-color: rgba(0, 0, 0, 0.15);
+            --gradient-start: #60a5fa;
+            /* Blue-400 */
+            --gradient-end: #3b82f6;
+            /* Blue-500 */
+        }
+    </style>
+</head>
+
+<body class="relative">
+
+    <!-- Navigation Bar -->
+    <nav class="fixed top-0 left-0 w-full bg-white bg-opacity-95 shadow-md z-50 py-4 px-6 md:px-12 backdrop-blur-sm">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="#home" class="text-2xl font-bold text-gray-800 hover:text-blue-600 transition duration-300">Sai Manikanta Athuluri</a>
+            <ul class="hidden md:flex space-x-6">
+                <li><a href="#home" class="text-gray-600 hover:text-blue-600 transition duration-300 font-medium">Home</a></li>
+                <li><a href="#about" class="text-gray-600 hover:text-blue-600 transition duration-300 font-medium">About</a></li>
+                <li><a href="#skills" class="text-gray-600 hover:text-blue-600 transition duration-300 font-medium">Skills</a></li>
+                <li><a href="#experience" class="text-gray-600 hover:text-blue-600 transition duration-300 font-medium">Experience</a></li>
+                <li><a href="#education" class="text-gray-600 hover:text-blue-600 transition duration-300 font-medium">Education & Certifications</a></li>
+                <li><a href="#contact" class="text-gray-600 hover:text-blue-600 transition duration-300 font-medium">Contact</a></li>
+            </ul>
+            <!-- Mobile Menu Button (Hamburger) -->
+            <button id="mobile-menu-button" class="md:hidden text-gray-600 hover:text-blue-600 focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                </svg>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <ul id="mobile-menu" class="md:hidden flex-col items-center mt-4 space-y-4 hidden bg-white shadow-inner py-4 rounded-lg">
+            <li><a href="#home" class="block text-gray-600 hover:text-blue-600 transition duration-300 font-medium">Home</a></li>
+            <li><a href="#about" class="block text-gray-600 hover:text-blue-600 transition duration-300 font-medium">About</a></li>
+            <li><a href="#skills" class="block text-gray-600 hover:text-blue-600 transition duration-300 font-medium">Skills</a></li>
+            <li><a href="#experience" class="block text-gray-600 hover:text-blue-600 transition duration-300 font-medium">Experience</a></li>
+            <li><a href="#education" class="block text-gray-600 hover:text-blue-600 transition duration-300 font-medium">Education & Certifications</a></li>
+            <li><a href="#contact" class="block text-gray-600 hover:text-blue-600 transition duration-300 font-medium">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="gradient-hero pt-32 pb-24 lg:pt-48 lg:pb-32 flex items-center justify-center min-h-screen-75">
+        <div class="container mx-auto px-6 text-center" data-aos="fade-up" data-aos-duration="1000">
+            <img src="https://i.ibb.co/KjX1kzcQ/IMG-8586.jpg" alt="Sai Manikanta Athuluri" class="rounded mx-auto mb-6 shadow-lg border-4 border-white transform hover:scale-105 transition duration-300">
+            <h1 class="text-5xl md:text-6xl font-extrabold text-gray-900 leading-tight mb-4 animate-pulse-subtle">
+                Sai Manikanta Athuluri
+            </h1>
+            <p class="text-2xl md:text-3xl text-gray-700 font-light mb-8" data-aos="fade-up" data-aos-delay="200">
+                Data Visualizer |Bringing Insights to Life with Analysis
+            </p>
+            <p class="max-w-3xl mx-auto text-lg md:text-xl text-gray-600 mb-10" data-aos="fade-up" data-aos-delay="400">
+                Results-oriented professional with experience at Tata Consultancy Services,
+                skilled in Python Programming and SWOT analysis, driving improvements and achieving goals.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-6" data-aos="fade-up" data-aos-delay="600">
+                <a href="#experience" class="px-8 py-3 bg-blue-600 text-white font-semibold rounded-full shadow-lg hover:bg-blue-700 transform hover:scale-105 transition duration-300 ease-in-out">
+                    View My Work
+                </a>
+                <a href="https://www.linkedin.com/in/sai-manikanta-athuluri" target="_blank" rel="noopener noreferrer" class="px-8 py-3 bg-white text-blue-600 font-semibold rounded-full shadow-lg border-2 border-blue-600 hover:bg-blue-50 transform hover:scale-105 transition duration-300 ease-in-out">
+                    Connect on LinkedIn
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Me Section -->
+    <section id="about" class="py-20 bg-white">
+        <div class="container mx-auto px-6 max-w-5xl">
+            <h2 class="section-heading text-4xl font-bold mb-12 text-center" data-aos="fade-right">About Me</h2>
+            <div class="flex flex-col md:flex-row items-center gap-12">
+                <div class="md:w-1/2" data-aos="fade-right" data-aos-delay="200">
+                    <p class="text-lg leading-relaxed text-gray-700 mb-6">
+                        As a dynamic and results-oriented professional, I bring valuable experience from Tata Consultancy Services, where I honed my skills in enhancing team productivity through streamlined processes and efficient solutions. My expertise spans Python Programming and strategic SWOT analysis, enabling me to leverage technical and analytical skills to drive significant improvements and achieve ambitious goals.
+                    </p>
+                    <p class="text-lg leading-relaxed text-gray-700">
+                        I am passionate about leveraging data to solve complex problems and am committed to continuous learning in the ever-evolving field of data science and analytics. My aim is to contribute to innovative projects that demand both technical acumen and a keen understanding of business objectives.
+                    </p>
+                </div>
+                <div class="md:w-1/2 flex justify-center" data-aos="fade-left" data-aos-delay="300">
+                    <img src="https://placehold.co/400x300/f0f9ff/60a5fa?text=Analytics+Driven" alt="About Me Illustration" class="rounded-xl shadow-lg transform hover:rotate-3 transition duration-300">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6 max-w-5xl">
+            <h2 class="section-heading text-4xl font-bold mb-12 text-center" data-aos="fade-left">Skills</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Skill Card 1 -->
+                <div class="gradient-card p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-xl transform hover:-translate-y-2 transition duration-300" data-aos="zoom-in" data-aos-delay="100">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <span class="mr-3 text-blue-500">📊</span> Data Tools
+                    </h3>
+                    <ul class="space-y-2 text-gray-700 text-lg">
+                        <li class="flex items-center"><span class="text-blue-400 mr-2">✓</span>Data Visualization (Tableau)</li>
+                        <li class="flex items-center"><span class="text-blue-400 mr-2">✓</span>Power BI</li>
+                        <li class="flex items-center"><span class="text-blue-400 mr-2">✓</span>SQLite</li>
+                        <li class="flex items-center"><span class="text-blue-400 mr-2">✓</span>Excel Functions</li>
+                    </ul>
+                </div>
+                <!-- Skill Card 2 -->
+                <div class="gradient-card p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-xl transform hover:-translate-y-2 transition duration-300" data-aos="zoom-in" data-aos-delay="200">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <span class="mr-3 text-green-500">💻</span> Programming
+                    </h3>
+                    <ul class="space-y-2 text-gray-700 text-lg">
+                        <li class="flex items-center"><span class="text-green-400 mr-2">✓</span>Python Programming</li>
+                    </ul>
+                </div>
+                <!-- Skill Card 3 -->
+                <div class="gradient-card p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-xl transform hover:-translate-y-2 transition duration-300" data-aos="zoom-in" data-aos-delay="300">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <span class="mr-3 text-purple-500">📈</span> Analysis
+                    </h3>
+                    <ul class="space-y-2 text-gray-700 text-lg">
+                        <li class="flex items-center"><span class="text-purple-400 mr-2">✓</span>SWOT Analysis</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Professional Experience Section -->
+    <section id="experience" class="py-20 bg-white">
+        <div class="container mx-auto px-6 max-w-5xl">
+            <h2 class="section-heading text-4xl font-bold mb-12 text-center" data-aos="fade-right">Professional Experience</h2>
+            <div class="space-y-12">
+                <!-- Experience 1: TCS -->
+                <div class="relative pl-8 md:pl-16 pb-8 border-l-4 border-blue-300" data-aos="fade-up" data-aos-delay="100">
+                    <div class="absolute -left-2 md:-left-4 top-0 w-4 h-4 md:w-8 md:h-8 bg-blue-500 rounded-full shadow-lg"></div>
+                    <div class="bg-gray-50 p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-lg transition duration-300 transform hover:-translate-y-1">
+                        <h3 class="text-2xl font-semibold text-gray-800">Intern <span class="text-blue-600">- Tata Consultancy Services</span></h3>
+                        <p class="text-lg text-gray-600 mb-4">Hyderabad, India | 07/2024 to Current</p>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700 text-base">
+                            <li>Supported staff members in their daily tasks, reducing workload burden and allowing for increased focus on higher-priority assignments.</li>
+                            <li>Gained valuable experience working within a specific industry, applying learned concepts directly into relevant work situations.</li>
+                            <li>Gained hands-on experience in various software programs, increasing proficiency and expanding technical skill set.</li>
+                            <li>Sorted and organized files, spreadsheets, and reports.</li>
+                            <li>Analyzed problems and worked with teams to develop solutions.</li>
+                        </ul>
+                    </div>
+                </div>
+                <!-- Experience 2: Sai Medicare Diagnosis -->
+                <div class="relative pl-8 md:pl-16 pb-8 border-l-4 border-blue-300" data-aos="fade-up" data-aos-delay="200">
+                    <div class="absolute -left-2 md:-left-4 top-0 w-4 h-4 md:w-8 md:h-8 bg-blue-500 rounded-full shadow-lg"></div>
+                    <div class="bg-gray-50 p-6 rounded-xl shadow-md border border-gray-200 hover:shadow-lg transition duration-300 transform hover:-translate-y-1">
+                        <h3 class="text-2xl font-semibold text-gray-800">Lab Assistant <span class="text-blue-600">- Sai Medicare Diagnosis</span></h3>
+                        <p class="text-lg text-gray-600 mb-4">Tanuku, India | 06/2023 to 10/2023</p>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700 text-base">
+                            <li>Maintained cashbooks, e-way bills, and records of the laboratory's transactions through MS. Excel.</li>
+                            <li>Dealt with various customers in the sales process as well.</li>
+                            <li>Handled cash transactions and maintained sales and payments records accurately.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Education & Certifications Section -->
+    <section id="education" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6 max-w-5xl">
+            <h2 class="section-heading text-4xl font-bold mb-12 text-center" data-aos="fade-left">Education & Certifications</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <!-- Education -->
+                <div class="gradient-card p-6 rounded-xl shadow-md border border-gray-200" data-aos="fade-right" data-aos-delay="100">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <span class="mr-3 text-yellow-500">🎓</span> Education
+                    </h3>
+                    <div class="space-y-4 text-gray-700">
+                        <div>
+                            <p class="text-lg font-medium">Bachelor of Science</p>
+                            <p class="text-md">Andhra Loyola College - Vijayawada, India</p>
+                            <p class="text-md text-gray-600">Statistics, Mathematics, Computer Science, 05/2024</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Certifications -->
+                <div class="gradient-card p-6 rounded-xl shadow-md border border-gray-200" data-aos="fade-left" data-aos-delay="200">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <span class="mr-3 text-red-500">🏅</span> Certifications
+                    </h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700 text-lg">
+                        <li>Data Analytics Virtual Internship - Deloitte</li>
+                        <li>Microsoft Power-Bi - Infosys Springboard</li>
+                        <li>Data Visualization with Tableau - Infosys Springboard</li>
+                        <li>SQLite - NXT wave Distributed Technologies</li>
+                        <li>Data Visualisation Virtual Intern - TATA</li>
+                        <li>Employability Skills Course - APSSDC</li>
+                        <li>TCS ION NOT - IT</li>
+                        <li>Life Skills Trainee - Rubicon</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-white">
+        <div class="container mx-auto px-6 max-w-3xl text-center">
+            <h2 class="section-heading text-4xl font-bold mb-12 text-center" data-aos="fade-right">Get in Touch</h2>
+            <p class="text-lg text-gray-700 mb-8" data-aos="fade-up" data-aos-delay="100">
+                I'm always open to new opportunities and collaborations. Feel free to reach out!
+            </p>
+            <div class="flex flex-col space-y-6 items-center" data-aos="fade-up" data-aos-delay="200">
+                <div class="flex items-center text-xl text-gray-800">
+                    <svg class="w-6 h-6 mr-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8m-9 6v4m0 0H8m4 0h4m-1-12.72c-.88-.43-1.89-.66-3-.66-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-1.11-.23-2.12-.66-3"></path>
+                    </svg>
+                    <span>saiathuluri29@gmail.com</span>
+                </div>
+                <div class="flex items-center text-xl text-gray-800">
+                    <svg class="w-6 h-6 mr-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                    </svg>
+                    <span>+91 8074083867</span>
+                </div>
+                <a href="https://www.linkedin.com/in/sai-manikanta-athuluri" target="_blank" rel="noopener noreferrer" class="flex items-center text-xl text-blue-600 hover:underline hover:text-blue-700 transition duration-300 mt-4">
+                    <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                    </svg>
+                    LinkedIn Profile
+                </a>
+            </div>
+            <p class="text-gray-600 mt-6" data-aos="fade-up" data-aos-delay="300">Tanuku, India 534211</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-6 text-center text-gray-400">
+            &copy; <span id="current-year"></span> Sai Manikanta Athuluri. All rights reserved.
+            <div class="mt-2">
+                <a href="#home" class="hover:text-blue-400 transition duration-300">Home</a> |
+                <a href="https://www.linkedin.com/in/sai-manikanta-athuluri" target="_blank" rel="noopener noreferrer" class="hover:text-blue-400 transition duration-300">LinkedIn</a>
+            </div>
+        </div>
+    </footer>
+
+    <div class="ai-assistant-icon" id="aiAssistantIcon">
+        <i class="fas fa-robot"></i>
+    </div>
+
+    <!-- Mini AI Assistant Chat Window (initially hidden) -->
+    <div class="ai-assistant-chat-window" id="aiAssistantChatWindow">
+        <div class="chat-header">
+            <h3>AI Assistant</h3>
+            <span class="close-chat" id="closeChatBtn">&times;</span>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">Hello! I'm Sai's portfolio assistant. How can I help you learn more about Sai Manikanta Athuluri?</div>
+        </div>
+        <input type="text" class="chat-input" id="chatInput" placeholder="Ask me a question...">
+    </div>
+
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800, // values from 0 to 3000, with step 50ms
+            once: true, // whether animation should happen only once - while scrolling down
+            mirror: false, // whether elements should animate out while scrolling past them
+        });
+
+        // Set current year in footer
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+                // Close mobile menu if open
+                if (mobileMenu.classList.contains('flex')) {
+                    mobileMenu.classList.remove('flex');
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+        });
+
+        // Mobile menu toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            mobileMenu.classList.toggle('flex');
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const aiIcon = document.getElementById('aiAssistantIcon');
+            const chatWindow = document.getElementById('aiAssistantChatWindow');
+            const closeChatBtn = document.getElementById('closeChatBtn');
+            const chatMessages = document.getElementById('chatMessages');
+            const chatInput = document.getElementById('chatInput');
+
+            // Toggle chat window visibility
+            aiIcon.addEventListener('click', () => {
+                chatWindow.classList.toggle('open');
+                // Focus on input when chat opens
+                if (chatWindow.classList.contains('open')) {
+                    chatInput.focus();
+                }
+            });
+
+            closeChatBtn.addEventListener('click', () => {
+                chatWindow.classList.remove('open');
+            });
+
+            // Handle sending messages on Enter key press
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && chatInput.value.trim() !== '') {
+                    appendMessage(chatInput.value.trim(), 'user-message');
+                    processUserMessage(chatInput.value.trim());
+                    chatInput.value = ''; // Clear input field
+                }
+            });
+
+            /**
+             * Appends a new message to the chat display.
+             * @param {string} message The text content of the message.
+             * @param {string} type The type of message ('user-message' or 'bot-message').
+             */
+            function appendMessage(message, type) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message', type, 'rounded-xl', 'p-3', 'my-2', 'shadow-md'); // Apply Tailwind-like classes
+                messageDiv.textContent = message;
+                chatMessages.appendChild(messageDiv);
+                // Scroll to the bottom of the chat messages
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            /**
+             * Processes the user's message and generates a bot response.
+             * This is a simple rule-based AI. For more advanced AI,
+             * you would integrate with a language model API (e.g., Gemini API).
+             * @param {string} userMessage The message typed by the user.
+             */
+            function processUserMessage(userMessage) {
+                const lowerCaseMessage = userMessage.toLowerCase();
+                let botResponse = "I'm sorry, I don't quite understand that. I can tell you about Sai's skills, professional experience, education, or how to contact him. Please try rephrasing your question!";
+
+                // Define keywords and responses based on Sai Manikanta's resume
+                if (lowerCaseMessage.includes('skill') || lowerCaseMessage.includes('expertise')) {
+                    botResponse = "Sai's key skills include Python Programming, SQLite, Data Visualization (Tableau), Power BI, Excel Functions, and SWOT analysis.";
+                } else if (lowerCaseMessage.includes('experience') || lowerCaseMessage.includes('work') || lowerCaseMessage.includes('internship')) {
+                    if (lowerCaseMessage.includes('tcs') || lowerCaseMessage.includes('tata consultancy services')) {
+                        botResponse = "At Tata Consultancy Services, Sai supported staff, gained hands-on experience in various software programs, and analyzed problems to develop solutions. He interned from July 2024 to Current.";
+                    } else if (lowerCaseMessage.includes('sai medicare') || lowerCaseMessage.includes('lab assistant')) {
+                        botResponse = "As a Lab Assistant at Sai Medicare Diagnosis, Sai maintained cashbooks, e-way bills, sales, and payment records, and dealt with customers in sales. He worked from June 2023 to October 2023.";
+                    } else {
+                        botResponse = "Sai has professional experience as an Intern at Tata Consultancy Services (July 2024 - Current) and as a Lab Assistant at Sai Medicare Diagnosis (June 2023 - October 2023).";
+                    }
+                } else if (lowerCaseMessage.includes('education') || lowerCaseMessage.includes('college')) {
+                    botResponse = "Sai completed his Bachelor of Science in Statistics, Mathematics, and Computer Science from Andhra Loyola College in May 2024.";
+                } else if (lowerCaseMessage.includes('certifications') || lowerCaseMessage.includes('courses')) {
+                    botResponse = "Sai holds certifications in Data Analytics (Deloitte), Microsoft Power-BI (Infosys Springboard), Data Visualization with Tableau (Infosys Springboard), SQLite (NXT wave), and more.";
+                } else if (lowerCaseMessage.includes('contact') || lowerCaseMessage.includes('email') || lowerCaseMessage.includes('phone') || lowerCaseMessage.includes('reach out')) {
+                    botResponse = "You can contact Sai at saiathuluri29@gmail.com or call him at +91 8074083867. You can also find him on LinkedIn: https://www.linkedin.com/in/sai-manikanta-athuluri.";
+                } else if (lowerCaseMessage.includes('hello') || lowerCaseMessage.includes('hi') || lowerCaseMessage.includes('hey')) {
+                    botResponse = "Hello there! i'm Sai's personal Assistant. How can I help you today?";
+                } else if (lowerCaseMessage.includes('swot analysis')) {
+                    botResponse = "Yes, Sai is adept at SWOT analysis, leveraging it as a key analytical skill.";
+                } else if (lowerCaseMessage.includes('python')) {
+                    botResponse = "Sai is skilled in Python Programming, which is a core technical skill mentioned in his resume.";
+                }
+
+                // Simulate bot typing delay
+                setTimeout(() => {
+                    appendMessage(botResponse, 'bot-message');
+                }, 700); // 700ms delay for bot response
+            }
+        });
+    </script>
+</body>
+
+</html>
